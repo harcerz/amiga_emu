@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traps 'n Treasures - Amiga Emulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #e94560;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        .amiga-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #ff6b6b, #ffa502);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        #emulator-container {
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 3px solid #333;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+
+        .disk-selector {
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .disk-btn {
+            background: linear-gradient(145deg, #2d3a4f, #1a2332);
+            border: 2px solid #e94560;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .disk-btn:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .disk-btn.active {
+            background: #e94560;
+        }
+
+        .instructions {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .instructions h2 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .instructions h3 {
+            color: #ffa502;
+            margin: 15px 0 10px 0;
+        }
+
+        .key-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .key-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .key-name {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .loading-info {
+            text-align: center;
+            color: #ffa502;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .note {
+            background: rgba(233, 69, 96, 0.2);
+            border-left: 4px solid #e94560;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Traps 'n Treasures</h1>
+        <p>Starbyte Software, 1993</p>
+        <span class="amiga-badge">COMMODORE AMIGA</span>
+    </div>
+
+    <div class="disk-selector">
+        <button class="disk-btn active" onclick="loadDisk(1)">Dyskietka 1</button>
+        <button class="disk-btn" onclick="loadDisk(2)">Dyskietka 2</button>
+    </div>
+
+    <div id="emulator-container">
+        <div id="game"></div>
+    </div>
+
+    <p class="loading-info">Pierwsze uruchomienie moze chwile potrwac - emulator pobiera potrzebne pliki (~5MB)</p>
+
+    <div class="instructions">
+        <h2>Sterowanie</h2>
+
+        <h3>Klawiatura (domyslne mapowanie)</h3>
+        <div class="key-grid">
+            <div class="key-item">
+                <span class="key-name">Strzalki</span>
+                <span>Ruch</span>
+            </div>
+            <div class="key-item">
+                <span class="key-name">Z / Ctrl</span>
+                <span>Przycisk 1 (Skok)</span>
+            </div>
+            <div class="key-item">
+                <span class="key-name">X / Alt</span>
+                <span>Przycisk 2 (Atak)</span>
+            </div>
+            <div class="key-item">
+                <span class="key-name">Enter</span>
+                <span>Start</span>
+            </div>
+            <div class="key-item">
+                <span class="key-name">Shift</span>
+                <span>Select</span>
+            </div>
+            <div class="key-item">
+                <span class="key-name">F1</span>
+                <span>Menu emulatora</span>
+            </div>
+        </div>
+
+        <h3>Gamepad</h3>
+        <p>Emulator automatycznie wykrywa podlaczony gamepad i mapuje przyciski.</p>
+
+        <div class="note">
+            <strong>Wskazowka:</strong> Jesli gra poprosi o dysk 2, kliknij przycisk "Dyskietka 2" powyzej.
+            Mozesz tez uzyc menu emulatora (F1) do zmiany dysku.
+        </div>
+
+        <h3>O grze</h3>
+        <p>
+            <strong>Traps 'n Treasures</strong> to klasyczna gra platformowa wydana w 1993 roku przez Starbyte Software.
+            Wcielasz sie w pirata poszukujacego skarbów, przedzierajac sie przez niebezpieczne poziomy
+            peine pulapek i wrogów. Gra slynie z pieknej grafiki i plynnej animacji typowej dla Amigi.
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>Emulacja dzieki <a href="https://emulatorjs.org" style="color: #e94560;">EmulatorJS</a> (PUAE core)</p>
+        <p>Amiga Forever!</p>
+    </div>
+
+    <script>
+        // Konfiguracja EmulatorJS
+        var EJS_player = '#game';
+        var EJS_core = 'amiga';
+        var EJS_gameName = "Traps 'n Treasures";
+        var EJS_color = '#e94560';
+        var EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+
+        // Domyslnie ladujemy dysk 1
+        var EJS_gameUrl = "Traps 'n Treasures (1993)(Starbyte)(En)[cr PSG](Disk 1 of 2).adf";
+
+        // Funkcja do zmiany dysku
+        var currentDisk = 1;
+
+        function loadDisk(diskNum) {
+            currentDisk = diskNum;
+
+            // Aktualizuj przyciski
+            document.querySelectorAll('.disk-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === diskNum);
+            });
+
+            // Informacja o zmianie dysku
+            var diskFile = diskNum === 1
+                ? "Traps 'n Treasures (1993)(Starbyte)(En)[cr PSG](Disk 1 of 2).adf"
+                : "Traps 'n Treasures (1993)(Starbyte)(En)[cr PSG](Disk 2 of 2).adf";
+
+            // Jesli emulator jest juz zaladowany, uzyjemy jego API
+            if (window.EJS_emulator) {
+                // EmulatorJS API do zmiany dysku
+                console.log('Zmiana dysku na: ' + diskFile);
+                alert('Zmiana dysku wymaga ponownego uruchomienia. Odswież strone i wybierz odpowiedni dysk przed startem.');
+            } else {
+                // Jesli emulator jeszcze nie zaladowany, zmien URL
+                EJS_gameUrl = diskFile;
+            }
+        }
+    </script>
+
+    <!-- Ladowanie EmulatorJS -->
+    <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>
